@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Номера - Панель владельца</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/owner}" class="active">Панель владельца</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Выход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1 th:text="|Номера отеля: ${property.name}|">Номера отеля</h1>
+            
+            <!-- Сообщения об успехе и ошибках -->
+            <div th:if="${success}" class="flash-message-success" th:text="${success}"></div>
+            <div th:if="${error}" class="flash-message-error" th:text="${error}"></div>
+            
+            <div class="rooms-header">
+                <div>
+                    <p><strong>Адрес:</strong> 
+                        <span th:if="${property.cityName != null and property.street != null and property.number != null}"
+                              th:text="|г. ${property.cityName}, ул. ${property.street}, д. ${property.number}|">
+                            Адрес
+                        </span>
+                        <span th:if="${property.cityName == null or property.street == null or property.number == null}">
+                            Не указан
+                        </span>
+                    </p>
+                </div>
+                <a th:href="@{/owner/properties/{propertyId}/rooms/new(propertyId=${property.id})}" class="btn btn-primary">+ Добавить номер</a>
+            </div>
+
+            <div>
+                <a th:href="@{/owner/properties}" class="btn btn-secondary">← Вернуться к отелям</a>
+            </div>
+
+            <div class="rooms-grid" th:if="${rooms != null and !rooms.isEmpty()}">
+                <div class="room-card" th:each="room : ${rooms}">
+                    <h3 th:text="|Номер ${room.roomNumber}|">Номер 101</h3>
+                    <p><strong>Вместимость:</strong> <span th:text="${room.capacity != null ? room.capacity + ' чел.' : 'Не указано'}">2 чел.</span></p>
+                    <p><strong>Цена за ночь:</strong> <span th:text="${#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 2, 'POINT')} + ' руб.'">0 руб.</span></p>
+                    <p th:if="${room.description != null and !room.description.isEmpty()}"
+                       th:text="${room.description}">Описание</p>
+                    <div class="mt-15">
+                        <a th:href="@{/owner/properties/{propertyId}/rooms/{roomId}/edit(propertyId=${property.id}, roomId=${room.id})}" 
+                           class="btn btn-primary btn-small">
+                            Редактировать
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${rooms == null or rooms.isEmpty()}" class="empty-state">
+                <p>У этого отеля пока нет номеров.</p>
+                <a th:href="@{/owner/properties/{propertyId}/rooms/new(propertyId=${property.id})}" class="btn btn-primary">Добавить первый номер</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

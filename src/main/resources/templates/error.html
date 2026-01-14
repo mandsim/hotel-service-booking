@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ошибка - Сервис бронирования отелей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/hotels}">Отели</a></li>
+                <li><a th:href="@{/bookings/new}">Бронирование</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="error-section">
+            <div class="container">
+                <div class="error-content">
+                    <h1>❌ Ошибка</h1>
+                    <p class="error-message" th:text="${error != null ? error : 'Произошла ошибка'}">Произошла ошибка</p>
+                    <a th:href="@{/}" class="btn btn-primary">Вернуться на главную</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

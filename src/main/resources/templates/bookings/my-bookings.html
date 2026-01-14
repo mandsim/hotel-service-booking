@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои бронирования - Сервис бронирования отелей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/hotels}">Отели</a></li>
+                <li><a th:href="@{/bookings/my}" class="active">Мои бронирования</a></li>
+                <li sec:authorize="hasRole('OWNER')"><a th:href="@{/owner}">Панель владельца</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Выход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="bookings-container">
+                <h1>Мои бронирования</h1>
+                
+                <div th:if="${param.success}" class="flash-message-success">
+                    <span th:text="${param.success[0]}">Успешно!</span>
+                </div>
+                <div th:if="${param.error}" class="flash-message-error">
+                    <span th:text="${param.error[0]}">Ошибка!</span>
+                </div>
+
+                <div th:if="${bookings != null and !bookings.isEmpty()}">
+                    <div class="booking-card" th:each="booking : ${bookings}">
+                        <div class="booking-header">
+                            <div class="booking-info">
+                                <h3 th:text="${booking.propertyName != null ? booking.propertyName : 'Отель'}">Отель</h3>
+                                <p th:text="${booking.roomNumber != null ? 'Номер ' + booking.roomNumber : 'Номер не указан'}">Номер 101</p>
+                            </div>
+                            <span class="status-badge" 
+                                  th:classappend="${'status-' + booking.status.name()}"
+                                  th:text="${booking.status}">PENDING</span>
+                        </div>
+                        
+                        <div class="booking-details">
+                            <div class="detail-item">
+                                <strong>ID бронирования</strong>
+                                <span th:text="${booking.id}">#1</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Дата заезда</strong>
+                                <span th:text="${#temporals.format(booking.startDate, 'dd.MM.yyyy')}">01.01.2024</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Дата выезда</strong>
+                                <span th:text="${#temporals.format(booking.endDate, 'dd.MM.yyyy')}">05.01.2024</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Стоимость</strong>
+                                <span th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 2, 'POINT')} + ' руб.'">0 руб.</span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Адрес</strong>
+                                <span th:if="${booking.cityName != null and booking.street != null and booking.number != null}"
+                                      th:text="|г. ${booking.cityName}, ул. ${booking.street}, д. ${booking.number}|">
+                                    Адрес
+                                </span>
+                                <span th:if="${booking.cityName == null or booking.street == null or booking.number == null}">
+                                    Не указан
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>Вместимость</strong>
+                                <span th:text="${booking.roomCapacity != null ? booking.roomCapacity + ' чел.' : 'Не указано'}">2 чел.</span>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <form th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'CONFIRMED'}" 
+                                  th:action="@{/bookings/{id}/cancel(id=${booking.id})}" 
+                                  method="post" class="inline-form">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-danger" 
+                                        onclick="return confirm('Вы уверены, что хотите отменить это бронирование?');">
+                                    Отменить бронирование
+                                </button>
+                            </form>
+                            <a th:href="@{/hotels/{id}(id=${booking.propertyId != null ? booking.propertyId : 0})}" 
+                               class="btn btn-secondary">Просмотр отеля</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${bookings == null or bookings.isEmpty()}" class="empty-state-large">
+                    <p class="empty-state-text">У вас пока нет бронирований</p>
+                    <a th:href="@{/hotels}" class="btn btn-primary">Найти отель</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

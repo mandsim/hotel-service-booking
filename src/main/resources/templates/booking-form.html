@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование - Сервис бронирования отелей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/hotels}">Отели</a></li>
+                <li><a th:href="@{/bookings/new}" class="active">Бронирование</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="booking-form-section">
+            <div class="container">
+                <h1>Создать бронирование</h1>
+                
+                <div class="selected-room" th:if="${room != null}">
+                    <h3>Выбранный номер</h3>
+                    <div class="room-info-card">
+                        <p><strong>Отель:</strong> <span th:text="${property != null ? property.name : hotel.name}">Название отеля</span></p>
+                        <p><strong>Номер:</strong> <span th:text="${room.roomNumber}">101</span></p>
+                        <p><strong>Вместимость:</strong> <span th:text="|${room.capacity} чел.|">1 чел.</span></p>
+                        <p th:if="${room.description != null and !room.description.isEmpty()}">
+                            <strong>Описание:</strong> <span th:text="${room.description}">Описание номера</span>
+                        </p>
+                        <p><strong>Цена за ночь:</strong> <span th:text="|${room.pricePerNight} руб.|">0 руб.</span></p>
+                        <div class="free-periods-box" th:if="${freePeriods != null and !freePeriods.isEmpty()}">
+                            <strong>Свободные периоды для бронирования:</strong>
+                            <ul class="free-periods-list">
+                                <li th:each="period : ${freePeriods}" 
+                                    th:text="|${#temporals.format(period.key, 'dd.MM.yyyy')} - ${#temporals.format(period.value, 'dd.MM.yyyy')}|">
+                                    Период доступности
+                                </li>
+                            </ul>
+                            <p class="free-periods-hint">
+                                <em>Выберите даты заезда и выезда из указанных свободных периодов</em>
+                            </p>
+                        </div>
+                        <p class="no-availability-warning" th:if="${freePeriods == null or freePeriods.isEmpty()}">
+                            <strong>Внимание:</strong> На данный момент нет свободных периодов для бронирования этого номера.
+                        </p>
+                    </div>
+                </div>
+
+                <div th:if="${param.error != null}" class="error-message">
+                    <p th:text="${param.error[0]}">Ошибка</p>
+                </div>
+                <div th:if="${param.success != null}" class="success-message">
+                    <p th:text="${param.success[0]}">Успех</p>
+                </div>
+                <div th:if="${error != null}" class="error-message">
+                    <p th:text="${error}">Ошибка</p>
+                </div>
+
+                <form id="bookingForm" th:action="@{/bookings/create}" method="post" class="booking-form">
+                    <input type="hidden" name="roomId" th:value="${room != null ? room.id : roomId}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Дата заезда *</label>
+                            <input type="date" id="startDate" name="startDate" required th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">Дата выезда *</label>
+                            <input type="date" id="endDate" name="endDate" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">Забронировать</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

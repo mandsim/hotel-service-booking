@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="|${property != null ? property.name : hotel.name} - Детали отеля|">Детали отеля</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/hotels}">Отели</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/login}">Вход</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/bookings/my}">Мои бронирования</a></li>
+                <li sec:authorize="hasRole('OWNER')"><a th:href="@{/owner}">Панель владельца</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Выход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="hotel-details">
+            <div class="container">
+                <a th:href="@{/hotels}" class="back-link">← Вернуться к списку отелей</a>
+                
+                <div class="hotel-header" th:if="${hotel != null or property != null}">
+                    <h1 th:text="${property != null ? property.name : hotel.name}">Название отеля</h1>
+                    <p class="hotel-location">
+                        <span th:if="${property != null and property.cityName != null and property.street != null and property.number != null}"
+                              th:text="|г. ${property.cityName}, ул. ${property.street}, д. ${property.number}|">
+                            Адрес
+                        </span>
+                        <span th:if="${property != null and (property.cityName == null or property.street == null or property.number == null)}">
+                            Адрес не указан
+                        </span>
+                        <span th:if="${property == null and hotel != null and hotel.address != null}" 
+                              th:text="${hotel.address}">
+                            Адрес
+                        </span>
+                    </p>
+                    <p class="hotel-description" th:if="${(property != null ? property.description : hotel.description) != null and !(property != null ? property.description : hotel.description).isEmpty()}" 
+                       th:text="${property != null ? property.description : hotel.description}">Описание</p>
+                    <p class="hotel-owner" th:if="${(property != null ? property.ownerName : hotel.ownerName) != null}">
+                        Владелец: <span th:text="${property != null ? property.ownerName : hotel.ownerName}">Владелец</span>
+                    </p>
+                </div>
+
+                <div class="rooms-section">
+                    <h2>Доступные номера</h2>
+                    
+                    <div class="rooms-grid" th:if="${rooms != null and !rooms.isEmpty()}">
+                        <div class="room-card" th:each="room : ${rooms}">
+                            <div class="room-info">
+                                <h3>Номер <span th:text="${room.roomNumber != null ? room.roomNumber : 'N/A'}">101</span></h3>
+                                <p class="room-capacity" th:if="${room.capacity != null}">
+                                    <strong>Вместимость:</strong> <span th:text="${room.capacity} + ' чел.'">2 чел.</span>
+                                </p>
+                                <p class="room-description" th:if="${room.description != null and !room.description.isEmpty()}" 
+                                   th:text="${room.description}">Описание номера</p>
+                                <p class="room-price">
+                                    <span class="price" th:text="${room.pricePerNight != null ? (#numbers.formatDecimal(room.pricePerNight, 0, 'COMMA', 2, 'POINT') + ' руб.') : 'Цена не указана'}">0 руб.</span> за ночь
+                                </p>
+                                <div class="free-periods-box" th:if="${roomFreePeriods != null and roomFreePeriods.containsKey(room.id) and !roomFreePeriods.get(room.id).isEmpty()}">
+                                    <strong>Свободные периоды для бронирования:</strong>
+                                    <ul class="free-periods-list">
+                                        <li th:each="period : ${roomFreePeriods.get(room.id)}" 
+                                            th:text="|${#temporals.format(period.key, 'dd.MM.yyyy')} - ${#temporals.format(period.value, 'dd.MM.yyyy')}|">
+                                            Период доступности
+                                        </li>
+                                    </ul>
+                                    <p class="free-periods-hint">
+                                        <em>Выберите даты заезда и выезда из указанных свободных периодов</em>
+                                    </p>
+                                </div>
+                                <p class="no-availability-warning" th:if="${roomFreePeriods == null or !roomFreePeriods.containsKey(room.id) or roomFreePeriods.get(room.id).isEmpty()}">
+                                    <strong>Внимание:</strong> На данный момент нет свободных периодов для бронирования этого номера.
+                                </p>
+                                <a th:href="@{/bookings/new(roomId=${room.id})}" 
+                                   class="btn btn-primary" 
+                                   sec:authorize="isAuthenticated()">Забронировать</a>
+                                <a th:href="@{/login(roomId=${room.id})}" 
+                                   class="btn btn-secondary" 
+                                   sec:authorize="!isAuthenticated()">Войти для бронирования</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${rooms == null or rooms.isEmpty()}" class="no-data">
+                        <p>Номера в этом отеле пока не добавлены</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

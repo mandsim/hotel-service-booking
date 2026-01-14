@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить номер - Панель владельца</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/owner}" class="active">Панель владельца</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Выход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1 th:text="${isEdit != null and isEdit ? 'Редактировать номер' : 'Добавить номер'}">Добавить номер</h1>
+            
+            <div class="property-info" th:if="${property != null}">
+                <p><strong>Отель:</strong> <span th:text="${property.name}">Отель</span></p>
+                <p><strong>Адрес:</strong> 
+                    <span th:if="${property.cityName != null and property.street != null and property.number != null}"
+                          th:text="|г. ${property.cityName}, ул. ${property.street}, д. ${property.number}|">
+                        Адрес
+                    </span>
+                    <span th:if="${property.cityName == null or property.street == null or property.number == null}">
+                        Не указан
+                    </span>
+                </p>
+            </div>
+            
+            <div class="form-container">
+                <!-- Сообщения об ошибках и успехе -->
+                <div th:if="${error}" class="flash-message-error" th:text="${error}"></div>
+                <div th:if="${success}" class="flash-message-success" th:text="${success}"></div>
+                
+                <!-- Существующие периоды доступности (только при редактировании) -->
+                <div th:if="${isEdit != null and isEdit and availabilities != null and !availabilities.isEmpty()}" 
+                     class="availability-periods-box">
+                    <strong>Текущие периоды доступности:</strong>
+                    <ul class="availability-period-list">
+                        <li th:each="availability : ${availabilities}" class="availability-period-item">
+                            <span th:text="|${#temporals.format(availability.startDate, 'dd.MM.yyyy')} - ${#temporals.format(availability.endDate, 'dd.MM.yyyy')}|">
+                                Период доступности
+                            </span>
+                            <form th:action="@{/owner/properties/{propertyId}/rooms/{roomId}/availabilities/{availabilityId}/delete(propertyId=${property.id}, roomId=${room.id}, availabilityId=${availability.id})}" 
+                                  method="post" 
+                                  class="inline-form"
+                                  onsubmit="return confirm('Вы уверены, что хотите удалить этот период доступности?');">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" 
+                                        class="delete-btn-small"
+                                        title="Удалить период доступности">
+                                    🗑️ Удалить
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Форма для создания -->
+                <form th:if="${isEdit == null or !isEdit}"
+                      th:action="@{/owner/properties/{propertyId}/rooms(propertyId=${property.id})}" 
+                      th:object="${room}" 
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    
+                    <div class="form-group">
+                        <label for="roomNumber">Номер комнаты *</label>
+                        <input type="text" id="roomNumber" th:field="*{roomNumber}" required placeholder="101" 
+                               th:classappend="${error != null ? 'error-input' : ''}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="capacity">Вместимость (чел.) *</label>
+                        <input type="number" id="capacity" th:field="*{capacity}" required min="1" placeholder="2">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pricePerNight">Цена за ночь (руб.) *</label>
+                        <input type="number" id="pricePerNight" th:field="*{pricePerNight}" required min="0" step="0.01" placeholder="5000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Описание</label>
+                        <input type="text" id="description" th:field="*{description}" placeholder="Описание номера (необязательно)" maxlength="500">
+                    </div>
+                    
+                    <div class="form-section-divider">
+                        <h3 class="form-section-title" th:text="${isEdit != null and isEdit ? 'Добавить новый период доступности (необязательно)' : 'Период доступности'}">Период доступности</h3>
+                        <p class="form-section-hint" 
+                           th:text="${isEdit != null and isEdit ? 
+                           'Вы можете добавить новый период доступности. Существующие периоды отображаются выше.' : 
+                           'Укажите период, когда номер будет доступен для бронирования'}">
+                            Укажите период, когда номер будет доступен для бронирования
+                        </p>
+                        
+                        <div class="form-group">
+                            <label for="availabilityStartDate">
+                                Дата начала доступности 
+                                <span th:if="${isEdit == null or !isEdit}">*</span>
+                            </label>
+                            <input type="date" id="availabilityStartDate" name="availabilityStartDate" 
+                                   th:required="${isEdit == null or !isEdit}"
+                                   th:value="${availabilityStartDate != null ? #temporals.format(availabilityStartDate, 'yyyy-MM-dd') : ''}"
+                                   th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="availabilityEndDate">
+                                Дата окончания доступности 
+                                <span th:if="${isEdit == null or !isEdit}">*</span>
+                            </label>
+                            <input type="date" id="availabilityEndDate" name="availabilityEndDate" 
+                                   th:required="${isEdit == null or !isEdit}"
+                                   th:value="${availabilityEndDate != null ? #temporals.format(availabilityEndDate, 'yyyy-MM-dd') : ''}"
+                                   th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary" 
+                                th:text="${isEdit != null and isEdit ? 'Сохранить изменения' : 'Создать номер'}">
+                            Создать номер
+                        </button>
+                        <a th:href="@{/owner/properties/{id}/rooms(id=${property.id})}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+                
+                <!-- Форма для редактирования -->
+                <form th:if="${isEdit != null and isEdit}"
+                      th:action="@{/owner/properties/{propertyId}/rooms/{roomId}(propertyId=${property.id}, roomId=${room.id})}" 
+                      th:object="${room}" 
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <input type="hidden" th:field="*{id}"/>
+                    
+                    <div class="form-group">
+                        <label for="roomNumberEdit">Номер комнаты *</label>
+                        <input type="text" id="roomNumberEdit" th:field="*{roomNumber}" required placeholder="101" 
+                               th:classappend="${error != null ? 'error-input' : ''}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="capacityEdit">Вместимость (чел.) *</label>
+                        <input type="number" id="capacityEdit" th:field="*{capacity}" required min="1" placeholder="2">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pricePerNightEdit">Цена за ночь (руб.) *</label>
+                        <input type="number" id="pricePerNightEdit" th:field="*{pricePerNight}" required min="0" step="0.01" placeholder="5000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descriptionEdit">Описание</label>
+                        <input type="text" id="descriptionEdit" th:field="*{description}" placeholder="Описание номера (необязательно)" maxlength="500">
+                    </div>
+                    
+                    <div class="form-section-divider">
+                        <h3 class="form-section-title">Добавить новый период доступности (необязательно)</h3>
+                        <p class="form-section-hint">Вы можете добавить новый период доступности. Существующие периоды отображаются выше.</p>
+                        
+                        <div class="form-group">
+                            <label for="availabilityStartDateEdit">Дата начала доступности</label>
+                            <input type="date" id="availabilityStartDateEdit" name="availabilityStartDate" 
+                                   th:value="${availabilityStartDate != null ? #temporals.format(availabilityStartDate, 'yyyy-MM-dd') : ''}"
+                                   th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="availabilityEndDateEdit">Дата окончания доступности</label>
+                            <input type="date" id="availabilityEndDateEdit" name="availabilityEndDate" 
+                                   th:value="${availabilityEndDate != null ? #temporals.format(availabilityEndDate, 'yyyy-MM-dd') : ''}"
+                                   th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                        </div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <a th:href="@{/owner/properties/{id}/rooms(id=${property.id})}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

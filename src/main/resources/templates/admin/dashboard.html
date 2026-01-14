@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ панель - Сервис бронирования отелей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/admin}" class="active">Админ панель</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Выход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1>Админ панель</h1>
+            
+            <div class="admin-menu">
+                <ul>
+                    <li><a th:href="@{/admin}">Дашборд</a></li>
+                    <li><a th:href="@{/admin/users}">Пользователи</a></li>
+                    <li><a th:href="@{/admin/properties}">Недвижимость</a></li>
+                    <li><a th:href="@{/admin/bookings}">Бронирования</a></li>
+                </ul>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Всего пользователей</h3>
+                    <div class="stat-value" th:text="${totalUsers}">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Всего недвижимости</h3>
+                    <div class="stat-value" th:text="${totalProperties}">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Всего бронирований</h3>
+                    <div class="stat-value" th:text="${totalBookings}">0</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h2>Последние бронирования</h2>
+                <table th:if="${recentBookings != null and !recentBookings.isEmpty()}">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Клиент</th>
+                            <th>Номер</th>
+                            <th>Даты</th>
+                            <th>Стоимость</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="booking : ${recentBookings}">
+                            <td th:text="${booking.id}">1</td>
+                            <td th:text="${booking.customerName != null ? booking.customerName : 'N/A'}">Клиент</td>
+                            <td th:text="${booking.roomNumber != null ? booking.roomNumber : 'N/A'}">101</td>
+                            <td>
+                                <span th:text="${#temporals.format(booking.startDate, 'dd.MM.yyyy')}">01.01.2024</span> - 
+                                <span th:text="${#temporals.format(booking.endDate, 'dd.MM.yyyy')}">05.01.2024</span>
+                            </td>
+                            <td th:text="${booking.totalPrice != null ? (#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 2, 'POINT') + ' руб.') : '0 руб.'}">0 руб.</td>
+                            <td>
+                                <span class="status-badge" 
+                                      th:classappend="${'status-' + (booking.status != null ? booking.status.name() : 'PENDING').toLowerCase()}"
+                                      th:text="${booking.status != null ? booking.status : 'PENDING'}">PENDING</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p th:if="${recentBookings == null or recentBookings.isEmpty()}">Бронирования не найдены</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

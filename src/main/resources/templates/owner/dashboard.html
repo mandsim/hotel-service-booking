@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель владельца - Сервис бронирования отелей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/owner}" class="active">Панель владельца</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Выход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1>Панель владельца</h1>
+            <p>Добро пожаловать, <strong th:text="${owner != null ? owner.name : 'Владелец'}">Владелец</strong>!</p>
+            
+            <div class="owner-menu">
+                <ul>
+                    <li><a th:href="@{/owner}" class="active">Дашборд</a></li>
+                    <li><a th:href="@{/owner/properties}">Мои отели</a></li>
+                    <li><a th:href="@{/owner/bookings}">Бронирования</a></li>
+                </ul>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Всего отелей</h3>
+                    <div class="stat-value owner" th:text="${totalProperties}">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Всего бронирований</h3>
+                    <div class="stat-value owner" th:text="${totalBookings}">0</div>
+                </div>
+            </div>
+
+            <div>
+                <h2>Мои отели</h2>
+                <a th:href="@{/owner/properties/new}" class="btn btn-primary">+ Добавить отель</a>
+                
+                <div class="properties-grid" th:if="${properties != null and !properties.isEmpty()}">
+                    <div class="property-card" th:each="property : ${properties}">
+                        <h3 th:text="${property.name}">Отель</h3>
+                        <p th:if="${property.cityName != null and property.street != null and property.number != null}"
+                           th:text="|г. ${property.cityName}, ул. ${property.street}, д. ${property.number}|">
+                            Адрес
+                        </p>
+                        <p th:if="${property.cityName == null or property.street == null or property.number == null}">
+                            Адрес не указан
+                        </p>
+                        <p th:if="${property.description != null and !property.description.isEmpty()}" 
+                           th:text="${property.description.length() > 100 ? property.description.substring(0, 100) + '...' : property.description}">Описание</p>
+                        <div class="btn-group">
+                            <a th:href="@{/owner/properties/{id}/edit(id=${property.id})}" class="btn btn-warning">Редактировать</a>
+                            <a th:href="@{/owner/properties/{id}/rooms(id=${property.id})}" class="btn btn-secondary">Номера</a>
+                        </div>
+                    </div>
+                </div>
+                <p th:if="${properties == null or properties.isEmpty()}">У вас пока нет отелей. <a th:href="@{/owner/properties/new}">Добавьте первый отель</a></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

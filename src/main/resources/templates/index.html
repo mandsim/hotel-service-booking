@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная - Сервис бронирования отелей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}" class="active">Главная</a></li>
+                <li><a th:href="@{/hotels}">Отели</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/login}">Вход</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/register}">Регистрация</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/bookings/my}">Мои бронирования</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Админ панель</a></li>
+                <li sec:authorize="hasRole('OWNER')"><a th:href="@{/owner}">Панель владельца</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Выход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="hero">
+            <div class="container">
+                <h1>Добро пожаловать в сервис бронирования отелей!</h1>
+                <p class="hero-subtitle">Найдите идеальный отель для вашего отдыха</p>
+                <a th:href="@{/hotels}" class="btn btn-primary">Посмотреть отели</a>
+            </div>
+        </section>
+
+        <section class="hotels-preview">
+            <div class="container">
+                <h2>Наши отели</h2>
+                <div class="hotels-grid" th:if="${hotels != null and !hotels.isEmpty()}">
+                    <div class="hotel-card" th:each="hotel : ${hotels}">
+                        <div class="hotel-card-content">
+                            <h3 th:text="${hotel.name}">Название отеля</h3>
+                            <p class="hotel-location">
+                                <span th:if="${hotel.cityName != null and hotel.street != null and hotel.number != null}"
+                                      th:text="|г. ${hotel.cityName}, ул. ${hotel.street}, д. ${hotel.number}|">
+                                    Адрес
+                                </span>
+                                <span th:if="${hotel.cityName == null or hotel.street == null or hotel.number == null}">
+                                    Адрес не указан
+                                </span>
+                            </p>
+                            <p class="hotel-description" th:if="${hotel.description != null and !hotel.description.isEmpty()}" th:text="${hotel.description}">Описание</p>
+                            <p class="hotel-owner" th:if="${hotel.ownerName != null}">Владелец: <span th:text="${hotel.ownerName}">Владелец</span></p>
+                            <a th:href="@{/hotels/{id}(id=${hotel.id})}" class="btn btn-secondary">Подробнее</a>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${hotels == null or hotels.isEmpty()}" class="no-data">
+                    <p>Отели пока не добавлены</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <h2>Почему выбирают нас?</h2>
+                <div class="features-grid">
+                    <div class="feature">
+                        <div class="feature-icon">✅</div>
+                        <h3>Простое бронирование</h3>
+                        <p>Забронируйте номер всего за несколько кликов</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">🏨</div>
+                        <h3>Широкий выбор</h3>
+                        <p>Множество отелей в разных городах</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">💰</div>
+                        <h3>Лучшие цены</h3>
+                        <p>Конкурентные цены на все номера</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>

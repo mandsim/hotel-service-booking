@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Сервис бронирования отелей</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a th:href="@{/}">🏨 Hotel Booking</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a th:href="@{/}">Главная</a></li>
+                <li><a th:href="@{/hotels}">Отели</a></li>
+                <li><a th:href="@{/login}">Вход</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="auth-container">
+            <h2>Регистрация</h2>
+            
+            <div th:if="${error}" class="flash-message-error" th:text="${error}"></div>
+
+            <form th:action="@{/register}" th:object="${userForm}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="name">Имя:</label>
+                    <input type="text" id="name" th:field="*{name}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" th:field="*{email}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Пароль:</label>
+                    <input type="password" id="password" th:field="*{password}" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Подтвердите пароль:</label>
+                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Телефон (для клиентов):</label>
+                    <input type="tel" id="phone" th:field="*{phone}" placeholder="+7 (999) 123-45-67">
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Тип аккаунта:</label>
+                    <select id="role" th:field="*{role}">
+                        <option value="CUSTOMER">Клиент</option>
+                        <option value="OWNER">Владелец отеля</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-submit register">Зарегистрироваться</button>
+            </form>
+
+            <div class="auth-links">
+                <p>Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Сервис бронирования отелей. Все права защищены.</p>
+        </div>
+    </footer>
+</body>
+</html>
